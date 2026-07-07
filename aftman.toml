@@ -1,0 +1,4 @@
+# Toolchain pins. Install aftman (https://github.com/LPGhatguy/aftman), then
+# run `aftman install` in this folder to get the exact Rojo version below.
+[tools]
+rojo = "rojo-rbx/rojo@7.4.4"

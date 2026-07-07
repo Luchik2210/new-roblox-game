@@ -1,0 +1,10 @@
+# Roblox place files built/synced locally
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Rojo / tooling artifacts
+sourcemap.json
+/Packages
+/DevPackages
