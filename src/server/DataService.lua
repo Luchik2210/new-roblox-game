@@ -45,7 +45,22 @@ local DEFAULT_DATA = {
 	RedeemedReceipts = {}, -- dev product PurchaseIds already granted (idempotency)
 }
 
-local store = DataStoreService:GetDataStore(STORE_NAME)
+-- GetDataStore itself throws on an unpublished place ("You must publish this
+-- place to the web to access DataStore"), which would crash the whole server
+-- bootstrap before any retry logic runs. pcall it so that failure just leaves
+-- `store` nil and flows into the graceful "no DataStore" path below.
+local store
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+	else
+		warn("[DataService] DataStore unavailable at startup: " .. tostring(result))
+	end
+end
+
 -- Only players in this set ever get saved. A player who never successfully
 -- loaded (or is on Studio fallback data) must never overwrite their store.
 local loaded = {}
@@ -104,6 +119,11 @@ end
 
 -- Returns "ok" + data, "locked", or "error".
 local function loadData(player)
+	-- No DataStore (unpublished place / API access off): skip the retries and
+	-- report an error so the caller falls back to in-memory data in Studio.
+	if not store then
+		return "error"
+	end
 	local outcome, loadedData
 	local ok = retryAsync("load " .. keyFor(player), function()
 		store:UpdateAsync(keyFor(player), function(stored)
